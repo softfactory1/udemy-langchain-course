@@ -1,33 +1,20 @@
-import os
+from langchain_postgres import PGVectorStore
+from langchain_postgres.v2.indexes import DistanceStrategy, HNSWIndex
 
-from dotenv import load_dotenv
-from pinecone import Pinecone, ServerlessSpec
-
-load_dotenv()
+from db import ENGINE
+from embeddings_db import EMBEDDING_SIZE, EMBEDDING_TABLE, METADATA_COLUMNS, EMBEDDINGS, METADATA_NAMES
 
 if __name__ == "__main__":
-    pc = Pinecone(api_key=os.environ["PINECONE_API_KEY"])
-    index_name = os.environ["INDEX_NAME"]
-
-    if pc.has_index(index_name):
-        print(f"Index '{index_name}' found, deleting...")
-        pc.delete_index(index_name)
-
-    pc.create_index(
-        name=index_name,
-        vector_type="dense",
-        dimension=1536,  # OpenAIEmbeddings default (text-embedding-3-small)
-        metric="cosine",
-        spec=ServerlessSpec(cloud="aws", region="us-east-1"),
+    ENGINE.init_vectorstore_table(
+        table_name=EMBEDDING_TABLE,
+        vector_size=EMBEDDING_SIZE,
+        metadata_columns=METADATA_COLUMNS,
+        overwrite_existing=True,
     )
-    print(f"Index '{index_name}' created")
-
-from langchain_postgres import PGVector
-from langchain_openai import OpenAIEmbeddings
-
-vectorstore = PGVector(
-    embeddings=OpenAIEmbeddings(),
-    collection_name=os.environ["INDEX_NAME"],  # plays the role of the Pinecone index
-    connection="postgresql+psycopg://postgres:postgres@localhost:5432/postgres",
-    pre_delete_collection=True,  # same as "delete and recreate"
-)
+    store = PGVectorStore.create_sync(
+        engine=ENGINE,
+        table_name=EMBEDDING_TABLE,
+        embedding_service=EMBEDDINGS,
+        metadata_columns=METADATA_NAMES,
+    )
+    store.apply_vector_index(HNSWIndex(distance_strategy=DistanceStrategy.COSINE_DISTANCE))
