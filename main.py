@@ -1,7 +1,11 @@
+from operator import itemgetter
+
 from langchain_core.documents import Document
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, BaseMessage
+from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableParallel, RunnablePassthrough
 from langchain_ollama import ChatOllama
 from langchain_text_splitters import CharacterTextSplitter
 from loguru import logger
@@ -29,7 +33,7 @@ def simple_llm_call(query: str):
     return llm.invoke([HumanMessage(content=query)])
 
 
-def format_docs(docs: list[Document]):
+def format_docs(docs: list[Document]) -> str:
     """Format retrieved documents into a single string."""
     return "\n\n".join(doc.page_content for doc in docs)
 
@@ -60,9 +64,8 @@ def retrieval_chain_without_lcel(query: str) -> str:
     return response.content
 
 
-def get_messages_from_context(context: str, query: str) -> list[BaseMessage]:
-    template = ChatPromptTemplate.from_template(
-        """
+prompt_template = ChatPromptTemplate.from_template(
+    """
 Answer the question based only on the following context:
 
 {context}
@@ -70,9 +73,12 @@ Answer the question based only on the following context:
 Question: {question}
 
 Provide a detailed answer:
-        """
-    )
-    return template.format_messages(context=context, question=query)
+    """
+)
+
+
+def get_messages_from_context(context: str, query: str) -> list[BaseMessage]:
+    return prompt_template.format_messages(context=context, question=query)
 
 
 def chunk_documents(documents: list[Document]) -> list[Document]:
@@ -85,10 +91,50 @@ def chunk_documents(documents: list[Document]) -> list[Document]:
     return texts
 
 
+# ============================================================================
+# IMPLEMENTATION 2: With LCEL (LangChain Expression Language) - BETTER APPROACH
+# ============================================================================
+def create_retrieval_chain_with_lcel():
+    """
+    Create a retrieval chain using LCEL (LangChain Expression Language).
+    Returns a chain that can be invoked with {"question": "..."}
+
+    Advantages over non-LCEL approach:
+    - Declarative and composable: Easy to chain operations with pipe operator (|)
+    - Built-in streaming: chain.stream() works out of the box
+    - Built-in async: chain.ainvoke() and chain.astream() available
+    - Batch processing: chain.batch() for multiple inputs
+    - Type safety: Better integration with LangChain's type system
+    - Less code: More concise and readable
+    - Reusable: Chain can be saved, shared, and composed with other chains
+    - Better debugging: LangChain provides better observability tools
+    """
+    vector_store = ingest_documents()
+    retriever = vector_store.as_retriever(search_kwargs={"k": 3})
+    llm = get_llm()
+    retrieval_chain = (
+        RunnablePassthrough.assign(
+            context=itemgetter("question") | retriever | format_docs
+        )
+        | prompt_template
+        | llm
+        | StrOutputParser()
+    )
+    return retrieval_chain
+
+
+def invoke_retrieval_chain_with_lcel(query: str):
+    retrieval_chain = create_retrieval_chain_with_lcel()
+    return retrieval_chain.invoke({"question": query})
+
+
 query = "What is Pinecone in machine learning?"
 # response = simple_llm_call(query)
 # logger.info(f"Simple LLM response: {response}")
 
 
-response = retrieval_chain_without_lcel(query)
-logger.info(f"Call RAG without LCEL response: {response}")
+# response = retrieval_chain_without_lcel(query)
+# logger.info(f"Call RAG without LCEL, response: {response}")
+
+response = invoke_retrieval_chain_with_lcel(query)
+logger.info(f"Call RAG with LCEL, response: {response}")
