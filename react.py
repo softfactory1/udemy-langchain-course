@@ -36,6 +36,6 @@ def triple(num:float) -> float:
 tools = [search, triple]
 
 llm = ChatOllama(model=Settings.OLLAMA_MODEL, temperature=0).bind_tools(tools)
-prompt= "How are you!"
-response = llm.invoke(prompt)
-logger.info(f"Response: {response}")
+# prompt= "How are you!"
+# response = llm.invoke(prompt)
+# logger.info(f"Response: {response}")
