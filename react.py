@@ -2,7 +2,7 @@ from langchain_ollama import ChatOllama
 #from langchain_tavily import TavilySearch
 from langchain.tools import tool
 from loguru import logger
-from pyserxng import SearXNGClient
+from utils import SearXNGClient
 
 from settings import Settings
 
@@ -36,3 +36,6 @@ def triple(num:float) -> float:
 tools = [search, triple]
 
 llm = ChatOllama(model=Settings.OLLAMA_MODEL, temperature=0).bind_tools(tools)
+prompt= "How are you!"
+response = llm.invoke(prompt)
+logger.info(f"Response: {response}")

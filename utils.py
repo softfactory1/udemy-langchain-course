@@ -1,12 +1,12 @@
 from loguru import logger
 from pyserxng import LocalSearXNGClient
 
-from settings import SETTINGS
+from settings import Settings
 
 
 class SearXNGClient:
     def __init__(self):
-        self.searxng_client = LocalSearXNGClient(SETTINGS.SEARX_HOST)
+        self.searxng_client = LocalSearXNGClient(Settings.SEARX_HOST)
         # with self.searxng_client as client:
         #     if not client.test_connection():
         #         raise ConnectionError("Could not connect to SearXNG")
@@ -26,7 +26,7 @@ class SearXNGClient:
             return ""
         self.query_history.append(query)
         results = self.searxng_client.search(query)
-        contents = [r.content for r in results.results[:SETTINGS.SEARXNG_MAX_RESULTS]]
+        contents = [r.content for r in results.results[:Settings.SEARXNG_MAX_RESULTS]]
         return "\n".join(contents)
 
     def close(self):
