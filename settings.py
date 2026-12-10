@@ -20,6 +20,7 @@ class _Settings(BaseSettings):
 
     PHOENIX_PROJECT_NAME: str = "udemy-langchain-course"
     PHOENIX_RAG_GIST_PROJECT_NAME: str = "rag-gist"
+    PHOENIX_LANGGRAPH_PROJECT_NAME: str = "langgraph"
     PHOENIX_TRACES_ENDPOINT: str = "http://localhost:6006/v1/traces"
     PHOENIX_AUTO_INSTRUMENT: bool = True
 
