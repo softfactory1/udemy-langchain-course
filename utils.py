@@ -31,3 +31,6 @@ class SearXNGClient:
 
     def close(self):
         self.searxng_client.close()
+
+    def clear_history_search(self):
+        self.query_history.clear()

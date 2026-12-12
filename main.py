@@ -40,26 +40,31 @@ def should_continue(state: MessagesState) -> str:
     return ACT
 
 
-flow = StateGraph(MessagesState)
-flow.add_node(AGENT_REASON, run_agent_reasoning)
-flow.set_entry_point(AGENT_REASON)
-flow.add_node(ACT, tool_node)
+def get_app():
+    flow = StateGraph(MessagesState)
+    flow.add_node(AGENT_REASON, run_agent_reasoning)
+    flow.set_entry_point(AGENT_REASON)
+    flow.add_node(ACT, tool_node)
 
-flow.add_conditional_edges(AGENT_REASON, should_continue, {END: END, ACT: ACT})
-flow.add_edge(ACT, AGENT_REASON)
+    flow.add_conditional_edges(AGENT_REASON, should_continue, {END: END, ACT: ACT})
+    flow.add_edge(ACT, AGENT_REASON)
 
-app = flow.compile()
+    app = flow.compile()
+    return app
 #app.get_graph().draw_mermaid_png(output_file_path="flow.png")
 
 def main():
-    print("Hello from udemy-langchain-course!")
-
+    logger.info("Hello from udemy-langchain-course!")
     content = (
-        "What is the temperature in Tokyo? List it and then triple it. "
-        "If you can't find it try to use a tool to search internet."
+        "Find the current temperature in Tokyo, using internet, "
+        "then call triple_value tool with that number. "
+        "Report both values and other information about weather."
+        "In the final response report which tools were executed to help get the response."
     )
+    app = get_app()
     res = app.invoke({"messages": [HumanMessage(content=content)]})
     logger.info(res["messages"][LAST].content)
+    logger.info("*" * 80)
 
 
 if __name__ == "__main__":
