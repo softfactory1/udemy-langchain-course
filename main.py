@@ -32,8 +32,6 @@ def revise_node(state: MessagesState):
     """Revise the answer based on tool result."""
     resp = reviser.invoke({"messages": state["messages"]})
     logger.info(f"Getting response from revise node")
-    # if not resp.tool_calls:
-    #     resp = AIMessage(content="end")
     return {"messages": [resp]}
 
 
