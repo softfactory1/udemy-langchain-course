@@ -1,6 +1,6 @@
 from functools import partial
 
-from langchain_community.tools.searx_search.tool import SearxSearchResults
+#from langchain_community.tools.searx_search.tool import SearxSearchResults
 from langchain_community.utilities import SearxSearchWrapper
 from langchain_core.runnables import RunnableLambda
 
@@ -44,13 +44,10 @@ class SearXNGClient:
             partial(wrapper.results, num_results=Settings.SEARXNG_MAX_RESULTS)
         )
 
-        results = self.searxng_client.batch(queries, config={"max_concurrency": 5})
+        results = self.searxng_client.batch(
+            queries, config={"max_concurrency": Settings.SEARXNG_MAX_RESULTS})
         logger.info(f"Getting {len(results)} results from SearXNG")
         return results
-        # import json
-        # r = json.load(results[0])
-        # json.
-        ok = 1
         #results = self.searxng_client.search(query)
         # contents = [r.content for r in results.results[:Settings.SEARXNG_MAX_RESULTS]]
         # return "\n".join(contents)
