@@ -30,7 +30,10 @@ Current time: {time}
 """,
         ),
         MessagesPlaceholder(variable_name="messages"),
-        SystemMessage("Answer the user's question above using the required format."),
+        SystemMessage(
+            "Answer the user's question above using the required format."
+            "As the additional context use also any tools responses."
+        ),
     ]
 ).partial(
     time=lambda: datetime.datetime.now().isoformat(),

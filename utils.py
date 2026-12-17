@@ -1,6 +1,9 @@
 from functools import partial
+from urllib.parse import urlparse
 
 #from langchain_community.tools.searx_search.tool import SearxSearchResults
+from langchain_community.document_loaders import AsyncHtmlLoader
+from langchain_community.document_transformers import Html2TextTransformer
 from langchain_community.utilities import SearxSearchWrapper
 from langchain_core.runnables import RunnableLambda
 
@@ -46,6 +49,8 @@ class SearXNGClient:
 
         results = self.searxng_client.batch(
             queries, config={"max_concurrency": Settings.SEARXNG_MAX_RESULTS})
+        self._prepare_full_pages(results)
+
         logger.info(f"Getting {len(results)} results from SearXNG")
         return results
         #results = self.searxng_client.search(query)
@@ -55,3 +60,24 @@ class SearXNGClient:
     def close(self):
         ...
         #self.searxng_client.close()
+
+    def _prepare_full_pages(self, results):
+        for snippets in results:
+            links = [snippet['link'] for snippet in snippets]
+            full_pages = fetch_full_text(links)
+            for snippet in snippets:
+                snippet['content'] = full_pages.get(snippet['link'], snippet['snippet'])
+
+
+def fetch_full_text(urls: list[str], max_chars: int = 4000) -> dict:
+    # ignore_load_errors in AsyncHtmlLoader doesn't catch not accessible local urls; so is_https is used.
+    if not (urls := [url for url in urls if is_https_url(url)]):
+        return {}
+    docs = AsyncHtmlLoader(urls, ignore_load_errors=True).load()
+    docs = Html2TextTransformer().transform_documents(docs)  # needs: html2text
+    return {d.metadata.get("source"): d.page_content[:max_chars] for d in docs}
+
+
+def is_https_url(url: str) -> bool:
+    p = urlparse(url)
+    return p.scheme.lower() in ("https",) and bool(p.netloc)
