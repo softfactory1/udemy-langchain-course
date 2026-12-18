@@ -13,6 +13,7 @@ class _Settings(BaseSettings):
     OLLAMA_EMBEDDINGS_MODEL: str
     OLLAMA_MODEL_KEEP_ALIVE: int | str | None
     OLLAMA_NUM_CTX: int | None = None
+    OLLAMA_EMBEDDINGS_USE_TIKTOKEN_ENCODER: bool = False
 
     TAVILY_API_KEY: str | None = None
 
