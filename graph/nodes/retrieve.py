@@ -1,9 +1,7 @@
 from typing import Any
-
-from graph.state import GraphState
-from ingestion import retriever
 from loguru import logger
 
+from graph.state import GraphState
 from retriever import retriever
 
 

@@ -1,5 +1,5 @@
-from langchain_core.messages import SystemMessage, HumanMessage
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.messages import SystemMessage
+from langchain_core.prompts import ChatPromptTemplate, HumanMessagePromptTemplate
 from pydantic import BaseModel, Field
 
 from llm import llm
@@ -9,10 +9,11 @@ class GradeDocuments(BaseModel):
     """Binary score for relevance check on retrieved documents."""
 
     binary_score: str = Field(
-        description="Documents are relevant to the question, in response give simple 'yes' or 'no'"
+        description="Documents are relevant to the question, give simple answer, one word: 'yes' or 'no', always lowercase"
     )
 
 
+# to use structured output properly the llm must support function calling
 structured_llm_grader = llm.with_structured_output(GradeDocuments)
 
 system = """
@@ -23,7 +24,9 @@ system = """
 grade_prompt = ChatPromptTemplate.from_messages(
     [
         SystemMessage(content=system),
-        HumanMessage(content="Retrieved document: \n\n {document} \n\n User question: {question}"),
+        HumanMessagePromptTemplate.from_template(
+            "Retrieved document: \n\n {document} \n\n User question: {question}"
+        ),
         # ("system", system),
         # ("human", "Retrieved document: \n\n {document} \n\n User question: {question}"),
     ]
