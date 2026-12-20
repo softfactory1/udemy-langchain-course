@@ -67,7 +67,8 @@ class SearXNGClient:
     def _prepare_full_pages(self, results):
         for snippets in results:
             links = [snippet['link'] for snippet in snippets]
-            full_pages = fetch_full_text(links)
+            # using RunnableLambda allows content to be present in phoenix traces
+            full_pages = RunnableLambda(fetch_full_text).invoke(links)
             for snippet in snippets:
                 snippet['content'] = full_pages.get(snippet['link'], snippet['snippet'])
 
