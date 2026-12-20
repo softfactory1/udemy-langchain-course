@@ -2,6 +2,8 @@ from typing import Any, Callable
 
 import pytest
 
+from llm import llm
+
 
 class TestCase(dict):
     """Single test case, as dict of test params, used by TestCaseGenerator."""
@@ -87,3 +89,13 @@ class TestCaseGenerator:
             return pytest.mark.parametrize(params_names, pytest_params, **kwargs)(test_function)  # type: ignore[arg-type]
 
         return _generate
+
+
+def check_by_model(question: str, response: str) -> bool:
+    prompt = f"""
+    Having the following question: \n'{question}'\n and response: \n'{response}'\n
+    check if the response includes information asked by question in a positive way,
+    answer with one word, 'yes' if that's true, 'no' otherwise. 
+    """
+    check_response = llm.invoke(prompt)
+    return check_response.content == "yes"
