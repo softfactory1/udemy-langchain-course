@@ -1,21 +1,13 @@
 from typing import Any
 
 from langchain_core.documents import Document
-#from langchain_tavily import TavilySearch
 from loguru import logger
 
 from graph.state import GraphState
-from settings import Settings
 from utils import SearXNGClient
-from tracer import get_tracer
-
-tracer = get_tracer(__name__, Settings.PHOENIX_AGENTIC_RAG_SYSTEM_PROJECT_NAME)
-#web_search_tool = TavilySearch(max_results=3)
 
 client = SearXNGClient()
 
-
-@tracer.chain  # group everything executed here in one web_search span
 def web_search(state: GraphState) -> dict[str, Any]:
     logger.info("---WEB SEARCH---")
     question = state["question"]

@@ -1,6 +1,6 @@
 from langchain_core.messages.base import TextAccessor
 
-from chains.generation import generation_chain
+from graph.chains.generation import generation_chain
 from graph.chains.retrieval_grader import GradeDocuments, retrieval_grader
 
 # using already loaded data, better approach would be load data to a test database?

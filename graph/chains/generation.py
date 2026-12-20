@@ -2,10 +2,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, HumanMessagePromptTemplate
 
 from llm import llm
-from settings import Settings
-from tracer import get_tracer
 
-tracer = get_tracer(__name__, Settings.PHOENIX_AGENTIC_RAG_SYSTEM_PROJECT_NAME)
 
 prompt = ChatPromptTemplate.from_messages(
     [

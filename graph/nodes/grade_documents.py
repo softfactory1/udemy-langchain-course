@@ -36,4 +36,6 @@ def grade_documents(state: GraphState) -> dict[str, Any]:
         else:
             logger.info("---GRADE: DOCUMENT NOT RELEVANT---")
             web_search = True
+    if not web_search and not documents:
+        web_search = True
     return {"documents": filtered_docs, "question": question, "web_search": web_search}
