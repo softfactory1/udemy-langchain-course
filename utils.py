@@ -29,7 +29,7 @@ class SearXNGClient:
         #     raise ConnectionError("Could not connect to SearXNG")
         self.query_history: list[str | list[str]] = []
 
-    def search(self, queries: str | list[str]) -> str:
+    def search(self, queries: str | list[str], join_results: bool = False) -> str:
         # with self.searxng_client as client:
         #     results = client.search(query)
         #     contents = [r.content for r in results.results[:SETTINGS.SEARXNG_MAX_RESULTS]]
@@ -52,6 +52,9 @@ class SearXNGClient:
         self._prepare_full_pages(results)
 
         logger.info(f"Getting {len(results)} results from SearXNG")
+        if join_results:
+            return "\n".join(
+                [str(item.get('content') or item.get('snippet')) for result in results for item in result])
         return results
         #results = self.searxng_client.search(query)
         # contents = [r.content for r in results.results[:Settings.SEARXNG_MAX_RESULTS]]
