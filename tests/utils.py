@@ -2,8 +2,10 @@ from typing import Any, Callable
 
 import pytest
 
-from llm import llm
+from llm import get_llm
 
+
+llm = get_llm()
 
 class TestCase(dict):
     """Single test case, as dict of test params, used by TestCaseGenerator."""

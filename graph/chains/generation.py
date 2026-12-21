@@ -1,9 +1,10 @@
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, HumanMessagePromptTemplate
 
-from llm import llm
+from llm import get_llm
 
 
+llm = get_llm()
 prompt = ChatPromptTemplate.from_messages(
     [
         HumanMessagePromptTemplate.from_template(

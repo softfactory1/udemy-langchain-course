@@ -1,6 +1,7 @@
 from langchain_core.messages.base import TextAccessor
 
 from graph.chains.generation import generation_chain
+from graph.chains.hallucination_grader import hallucination_grader, GradeHallucinations
 from graph.chains.retrieval_grader import GradeDocuments, retrieval_grader
 
 # using already loaded data, better approach would be load data to a test database?
@@ -40,9 +41,10 @@ TEST_CASES = [
 TEST_CASE_GENERATOR = TestCaseGenerator(*TEST_CASES)
 
 
+@tracer.chain
 @TEST_CASE_GENERATOR.generate("retriever_question, grader_question, answer")
 def test_retrival_grader(retriever_question: str, grader_question: str, answer: str) -> None:
-    docs = get_retriever().invoke(retriever_question)
+    docs = get_retriever(number_of_docs=10).invoke(retriever_question)
     doc_txt = docs[0].page_content
 
     res: GradeDocuments = retrieval_grader.invoke(
@@ -73,3 +75,33 @@ def test_generation_chain(question: str, generated: bool) -> None:
     docs = get_retriever().invoke(question)
     response: TextAccessor = generation_chain.invoke({"context": docs, "question": question})
     assert check_by_model(question, response) == generated
+
+
+
+TEST_CASES = [
+    TestCase(
+        "hallucination grader question: agent memory, answer yes",
+        question="agent memory",
+        generation=None,
+        no_hallucination=True,
+    ),
+    TestCase(
+        "hallucination grader question: agent memory, answer no",
+        question="agent memory",
+        generation="In order to make pizza we need to first start with the dough",
+        no_hallucination=False,
+    ),
+]
+TEST_CASE_GENERATOR = TestCaseGenerator(*TEST_CASES)
+
+
+@tracer.chain
+@TEST_CASE_GENERATOR.generate("question, generation, no_hallucination")
+def test_hallucination_grader(question: str, generation: str, no_hallucination: bool) -> None:
+    docs = get_retriever().invoke(question)
+
+    generation = generation or generation_chain.invoke({"context": docs, "question": question})
+    res: GradeHallucinations = hallucination_grader.invoke(
+        {"documents": docs, "generation": generation}
+    )
+    assert res.binary_score == no_hallucination

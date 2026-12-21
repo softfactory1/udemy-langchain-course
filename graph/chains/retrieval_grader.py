@@ -2,8 +2,9 @@ from langchain_core.messages import SystemMessage
 from langchain_core.prompts import ChatPromptTemplate, HumanMessagePromptTemplate
 from pydantic import BaseModel, Field
 
-from llm import llm
+from llm import get_llm
 
+llm = get_llm()
 
 class GradeDocuments(BaseModel):
     """Binary score for relevance check on retrieved documents."""
