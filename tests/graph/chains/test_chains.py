@@ -1,5 +1,6 @@
 from langchain_core.messages.base import TextAccessor
 
+from graph.chains.answer_grader import answer_grader, GradeAnswer
 from graph.chains.generation import generation_chain
 from graph.chains.hallucination_grader import hallucination_grader, GradeHallucinations
 from graph.chains.retrieval_grader import GradeDocuments, retrieval_grader
@@ -105,3 +106,30 @@ def test_hallucination_grader(question: str, generation: str, no_hallucination: 
         {"documents": docs, "generation": generation}
     )
     assert res.binary_score == no_hallucination
+
+
+
+TEST_CASES = [
+    TestCase(
+        "answer grader question: agent memory, answer yes",
+        question="agent memory",
+        generation=None,
+        answered=True,
+    ),
+    TestCase(
+        "answer grader question: agent memory, answer no",
+        question="agent memory",
+        generation="In order to make pizza we need to first start with the dough",
+        answered=False,
+    ),
+]
+TEST_CASE_GENERATOR = TestCaseGenerator(*TEST_CASES)
+
+
+@tracer.chain
+@TEST_CASE_GENERATOR.generate("question, generation, answered")
+def test_answer_grader_chain(question: str, generation: str, answered: bool) -> None:
+    docs = get_retriever().invoke(question)
+    generation = generation or generation_chain.invoke({"context": docs, "question": question})
+    res: GradeAnswer = answer_grader.invoke({"question": question, "generation": generation})
+    assert res.binary_score == answered
