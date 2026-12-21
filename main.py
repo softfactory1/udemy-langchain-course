@@ -7,6 +7,7 @@ import loguru_setup  # noqa
 
 tracer = get_tracer(__name__, Settings.PHOENIX_AGENTIC_RAG_SYSTEM_PROJECT_NAME)
 
+@tracer.chain
 def main():
     logger.info("Hello from agentic-rag-agent-langgraph!")
     resp = app.invoke(input={"question": "What is agent memory?", "number_of_docs": 10})
