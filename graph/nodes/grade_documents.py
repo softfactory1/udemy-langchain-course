@@ -1,6 +1,7 @@
 from typing import Any
 
 from loguru import logger
+from tqdm import tqdm
 
 from graph.chains.retrieval_grader import retrieval_grader
 from graph.state import GraphState
@@ -25,13 +26,12 @@ def grade_documents(state: GraphState) -> dict[str, Any]:
 
     filtered_docs = []
     web_search = False
-    for d in documents:
+    for d in tqdm(documents, desc="Grading documents ..."):
         score = retrieval_grader.invoke(
             {"question": question, "document": d.page_content}
         )
         grade = score.binary_score
         if grade == "yes":
-            logger.info("---GRADE: DOCUMENT RELEVANT---")
             filtered_docs.append(d)
         else:
             logger.info("---GRADE: DOCUMENT NOT RELEVANT---")

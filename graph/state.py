@@ -16,3 +16,4 @@ class GraphState(TypedDict):
     generation: str
     web_search: bool
     documents: list[str]
+    number_of_docs: int

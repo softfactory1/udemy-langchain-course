@@ -4,7 +4,7 @@ from graph.chains.generation import generation_chain
 from graph.chains.retrieval_grader import GradeDocuments, retrieval_grader
 
 # using already loaded data, better approach would be load data to a test database?
-from retriever import retriever
+from retriever import get_retriever
 from settings import Settings
 from tests.utils import TestCase, TestCaseGenerator, check_by_model
 from tracer import get_tracer
@@ -42,7 +42,7 @@ TEST_CASE_GENERATOR = TestCaseGenerator(*TEST_CASES)
 
 @TEST_CASE_GENERATOR.generate("retriever_question, grader_question, answer")
 def test_retrival_grader(retriever_question: str, grader_question: str, answer: str) -> None:
-    docs = retriever.invoke(retriever_question)
+    docs = get_retriever().invoke(retriever_question)
     doc_txt = docs[0].page_content
 
     res: GradeDocuments = retrieval_grader.invoke(
@@ -70,6 +70,6 @@ TEST_CASE_GENERATOR = TestCaseGenerator(*TEST_CASES)
 @tracer.chain
 @TEST_CASE_GENERATOR.generate("question, generated")
 def test_generation_chain(question: str, generated: bool) -> None:
-    docs = retriever.invoke(question)
+    docs = get_retriever().invoke(question)
     response: TextAccessor = generation_chain.invoke({"context": docs, "question": question})
     assert check_by_model(question, response) == generated

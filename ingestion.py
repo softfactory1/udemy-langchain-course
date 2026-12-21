@@ -3,7 +3,7 @@ from langchain_community.document_loaders import WebBaseLoader
 #from langchain_unstructured import UnstructuredLoader
 
 from splitter import get_text_splitter
-from vector_store import create_vector_store, get_vector_store_from_documents
+from db.vector_store import get_vector_store_from_documents
 
 urls = [
     "https://lilianweng.github.io/posts/2023-06-23-agent/",
