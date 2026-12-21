@@ -1,9 +1,12 @@
+from typing import Literal
+
 from langchain_core.messages.base import TextAccessor
 
 from graph.chains.answer_grader import answer_grader, GradeAnswer
 from graph.chains.generation import generation_chain
 from graph.chains.hallucination_grader import hallucination_grader, GradeHallucinations
 from graph.chains.retrieval_grader import GradeDocuments, retrieval_grader
+from graph.chains.router import question_router, RouteQuery
 
 # using already loaded data, better approach would be load data to a test database?
 from retriever import get_retriever
@@ -133,3 +136,24 @@ def test_answer_grader_chain(question: str, generation: str, answered: bool) -> 
     generation = generation or generation_chain.invoke({"context": docs, "question": question})
     res: GradeAnswer = answer_grader.invoke({"question": question, "generation": generation})
     assert res.binary_score == answered
+
+
+TEST_CASES = [
+    TestCase(
+        "question router for vectorstore",
+        question="agent memory",
+        datasource="vectorstore",
+    ),
+    TestCase(
+        "question router for websearch",
+        question="how to make pizza",
+        datasource="websearch",
+    ),
+]
+TEST_CASE_GENERATOR = TestCaseGenerator(*TEST_CASES)
+
+@tracer.chain
+@TEST_CASE_GENERATOR.generate("question, datasource")
+def test_question_router(question: str, datasource: Literal["vectorstore", "websearch"]) -> None:
+    res: RouteQuery = question_router.invoke({"question": question})
+    assert res.datasource == datasource
