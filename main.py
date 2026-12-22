@@ -1,6 +1,6 @@
 from loguru import logger
 
-from graph.flow import app
+from graph.graph import app
 from settings import Settings
 from tracer import get_tracer
 import loguru_setup  # noqa
