@@ -1,0 +1,18 @@
+[project]
+name = "udemy-langchain-course"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "arize-phoenix-otel>=0.17.4",
+    "fake-useragent>=2.2.0",
+    "langchain>=1.7.1",
+    "langchain-ollama>=1.2.0",
+    "langchain-postgres>=0.0.19",
+    "loguru>=0.8.0",
+    "openinference-instrumentation-langchain>=0.1.94",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyserxng>=0.1.0",
+]
