@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: mcp-list-schemas
+.PHONY: mcp-list-schemas mcp-run-inspector
 
 # Colors for terminal output
 BLUE := \033[36m
@@ -20,3 +20,7 @@ help: ## Show this help message
 
 mcp-list-schemas:
 	uv run fastmcp list docs.py --input-schema
+
+
+mcp-run-inspector:
+	uv run fastmcp dev inspector docs.py
