@@ -1,3 +1,4 @@
+import functools
 from functools import partial
 from urllib.parse import urlparse
 
@@ -85,3 +86,8 @@ def fetch_full_text(urls: list[str], max_chars: int = 4000) -> dict:
 def is_https_url(url: str) -> bool:
     p = urlparse(url)
     return p.scheme.lower() in ("https",) and bool(p.netloc)
+
+
+def get_web_response(prompt: str) -> str:
+    client = SearXNGClient()
+    return client.search(prompt, join_results=True)

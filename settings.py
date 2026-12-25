@@ -25,6 +25,7 @@ class _Settings(BaseSettings):
     PHOENIX_LANGGRAPH_PROJECT_NAME: str = "reflection-agent"
     PHOENIX_REFLEXION_AGENT_PROJECT_NAME: str = "reflexion-agent"
     PHOENIX_AGENTIC_RAG_SYSTEM_PROJECT_NAME: str = "agentic-rag"
+    PHOENIX_MCP_HANDS_ON_PROJECT_NAME: str = "mcp-hands-on"
     PHOENIX_TRACES_ENDPOINT: str = "http://localhost:6006/v1/traces"
     PHOENIX_AUTO_INSTRUMENT: bool = True
 

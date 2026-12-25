@@ -6,6 +6,13 @@ from pathlib import Path
 import httpx
 from fastmcp import FastMCP
 
+from settings import Settings
+from tracer import get_tracer
+from utils import get_web_response
+
+
+tracer = get_tracer(__name__, Settings.PHOENIX_MCP_HANDS_ON_PROJECT_NAME, verbose=False)
+
 DOCS_URL = "https://docs.langchain.com/llms-full.txt"
 _CACHE_FILE = Path(__file__).with_name(name="llms-full.txt")
 DOWNLOAD_TIMEOUT_SECONDS = 60
@@ -38,15 +45,24 @@ docs = _load_docs()
 server = FastMCP(name="mydocs")
 
 @server.tool
+@tracer.tool
 def search_docs(query: str) -> list[str]:
     """Find URLs by keyword or path, such as 'python/langchain/mcp'."""
     return [url for url in docs if query.lower() in url.lower()]
 
 
 @server.tool
+@tracer.tool
 def read_doc(url: str) -> str:
     """Read a page using an exact URL returned by search_docs."""
     return docs.get(url, "Page not found.")
+
+
+@server.tool
+@tracer.tool
+def web_search(prompt: str) -> str:
+    """Web search to get information from the web."""
+    return get_web_response(prompt)
 
 
 # alternative explicit way
