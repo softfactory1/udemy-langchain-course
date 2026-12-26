@@ -3,21 +3,26 @@
 import re
 from pathlib import Path
 
+#import fastmcp
 import httpx
-from fastmcp import FastMCP
+#from fastmcp import FastMCP
+from langfuse import observe
 
-from settings import Settings
-from tracer import get_tracer
+from tracer import FastMCPWithTrace  # also creates the Langfuse client used by @observe
+from traces.server import set_server_tracer
 from utils import get_web_response
 
 
-tracer = get_tracer(__name__, Settings.PHOENIX_MCP_HANDS_ON_PROJECT_NAME, verbose=False)
 
 DOCS_URL = "https://docs.langchain.com/llms-full.txt"
 _CACHE_FILE = Path(__file__).with_name(name="llms-full.txt")
 DOWNLOAD_TIMEOUT_SECONDS = 60
 
 
+server = FastMCPWithTrace(name="mydocs")
+
+
+@observe(as_type="tool")
 def _load_docs() -> dict[str, str]:
     """Download the export once and index each page by its source URL."""
     if _CACHE_FILE.exists():
@@ -42,24 +47,27 @@ def _load_docs() -> dict[str, str]:
 docs = _load_docs()
 
 
-server = FastMCP(name="mydocs")
+#join_parent_trace()
+#server = FastMCPWithTrace(name="mydocs")
+#server = FastMCP(name="mydocs")
+#server = FastMCP(name="mydocs")
 
 @server.tool
-@tracer.tool
+@observe(as_type="tool")
 def search_docs(query: str) -> list[str]:
     """Find URLs by keyword or path, such as 'python/langchain/mcp'."""
     return [url for url in docs if query.lower() in url.lower()]
 
 
 @server.tool
-@tracer.tool
+@observe(as_type="tool")
 def read_doc(url: str) -> str:
     """Read a page using an exact URL returned by search_docs."""
     return docs.get(url, "Page not found.")
 
 
 @server.tool
-@tracer.tool
+@observe(as_type="tool")
 def web_search(prompt: str) -> str:
     """Web search to get information from the web."""
     return get_web_response(prompt)

@@ -4,21 +4,23 @@ import asyncio
 from pathlib import Path
 
 from langchain.agents import create_agent
-from langchain.mcp import MCPAdapter
 from langchain_core.messages import HumanMessage
+from langfuse.langchain import CallbackHandler
 from loguru import logger
 
 from llm import init_model
-from settings import Settings
-from tracer import get_tracer
+from tracer import langfuse_tracer, MCPAdapterWithTrace
 
-tracer = get_tracer(__name__, Settings.PHOENIX_MCP_HANDS_ON_PROJECT_NAME)
 
 SERVER_FILE = Path(__file__).with_name(name="docs.py")
 
-@tracer.chain
+
+@langfuse_tracer(session_id="agent-4-session", tags=["course"])
 async def ask_docs(server_address):
-    async with MCPAdapter(target=server_address) as adapter:
+    async with MCPAdapterWithTrace(server_address) as adapter:
+        # # Start the server with the current span, so its traces land inside ask_docs
+        # server = PythonStdioTransport(script_path=server_address, env=trace_env())
+        # async with MCPAdapter(target=server) as adapter:
         logger.info(f"MCP client: {type(adapter.client).__name__}")
         tools = await adapter.list_tools()
         for tool in tools:
@@ -45,7 +47,8 @@ async def ask_docs(server_address):
                         "LangChain's built-in Python integration? Link the guide."
                     ))
                 ]
-            }
+            },
+            config={"callbacks": [CallbackHandler()]},  # required for applying langfuse
         )
 
     for message in result["messages"]:

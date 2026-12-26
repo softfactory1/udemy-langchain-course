@@ -36,4 +36,8 @@ class _Settings(BaseSettings):
     CHUNKING_STRATEGY: str = "basic"
     SPLITTER_CHUNK_SIZE: int = 1000
 
+    LANGFUSE_PUBLIC_KEY: str | None = None
+    LANGFUSE_SECRET_KEY: str | None = None
+    LANGFUSE_BASE_URL: str | None = None
+
 Settings = _Settings()
