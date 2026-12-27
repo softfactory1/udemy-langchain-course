@@ -9,18 +9,14 @@ from langfuse.langchain import CallbackHandler
 from loguru import logger
 
 from llm import init_model
-from tracer import langfuse_tracer, MCPAdapterWithTrace
-
+from traces.client import setup_adapter_target_tracer, tracer
 
 SERVER_FILE = Path(__file__).with_name(name="docs.py")
 
 
-@langfuse_tracer(session_id="agent-4-session", tags=["course"])
+@tracer(session_id="agent-4-session", tags=["course"])
 async def ask_docs(server_address):
-    async with MCPAdapterWithTrace(server_address) as adapter:
-        # # Start the server with the current span, so its traces land inside ask_docs
-        # server = PythonStdioTransport(script_path=server_address, env=trace_env())
-        # async with MCPAdapter(target=server) as adapter:
+    async with setup_adapter_target_tracer(server_address) as adapter:
         logger.info(f"MCP client: {type(adapter.client).__name__}")
         tools = await adapter.list_tools()
         for tool in tools:

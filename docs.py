@@ -3,15 +3,12 @@
 import re
 from pathlib import Path
 
-#import fastmcp
 import httpx
-#from fastmcp import FastMCP
+from fastmcp import FastMCP
 from langfuse import observe
 
-from tracer import FastMCPWithTrace  # also creates the Langfuse client used by @observe
-from traces.server import set_server_tracer
+from traces.server import setup_server_tracer
 from utils import get_web_response
-
 
 
 DOCS_URL = "https://docs.langchain.com/llms-full.txt"
@@ -19,7 +16,8 @@ _CACHE_FILE = Path(__file__).with_name(name="llms-full.txt")
 DOWNLOAD_TIMEOUT_SECONDS = 60
 
 
-server = FastMCPWithTrace(name="mydocs")
+with setup_server_tracer():
+    server = FastMCP(name="mydocs")
 
 
 @observe(as_type="tool")
@@ -47,11 +45,6 @@ def _load_docs() -> dict[str, str]:
 docs = _load_docs()
 
 
-#join_parent_trace()
-#server = FastMCPWithTrace(name="mydocs")
-#server = FastMCP(name="mydocs")
-#server = FastMCP(name="mydocs")
-
 @server.tool
 @observe(as_type="tool")
 def search_docs(query: str) -> list[str]:
@@ -75,7 +68,7 @@ def web_search(prompt: str) -> str:
 
 # alternative explicit way
 #server.tool(name_or_fn=search_docs)
-#server.tool(name_or_fn=read_doc)
+
 
 if __name__ == "__main__":
     server.run(transport="stdio")
