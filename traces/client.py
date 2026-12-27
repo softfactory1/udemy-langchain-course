@@ -2,7 +2,9 @@ import functools
 import inspect
 from contextlib import asynccontextmanager
 from typing import Any, AsyncGenerator
+from pathlib import Path
 
+from fastmcp import ClientGroup
 from fastmcp.client import PythonStdioTransport
 from langchain.mcp import MCPAdapter
 from langfuse import observe, propagate_attributes
@@ -19,10 +21,14 @@ def _trace_env() -> dict[str, str]:
 
 
 @asynccontextmanager
-async def setup_adapter_target_tracer(server_address: str) -> AsyncGenerator[MCPAdapter, Any]:
+async def setup_adapter_target_tracer(target: str | Path | ClientGroup) -> AsyncGenerator[MCPAdapter, Any]:
     # Start the server with the current span, so its traces land inside client's span
-    server = PythonStdioTransport(script_path=server_address, env=_trace_env())
-    yield MCPAdapter(target=server)
+    if isinstance(target, ClientGroup):
+        for client in target.clients.values():
+            client.transport.env = {**(client.transport.env or {}), **_trace_env()}
+    else:
+        target = PythonStdioTransport(script_path=target, env=_trace_env())
+    yield MCPAdapter(target=target)
 
 
 def tracer(session_id: str, tags: list[str]):
