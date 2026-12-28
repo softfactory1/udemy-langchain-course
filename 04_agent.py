@@ -4,19 +4,21 @@ import asyncio
 from pathlib import Path
 
 from langchain.agents import create_agent
+from langchain.mcp import MCPAdapter
 from langchain_core.messages import HumanMessage
 from langfuse.langchain import CallbackHandler
 from loguru import logger
 
 from llm import init_model
-from traces.client import setup_adapter_target_tracer, tracer
+from traces.client import setup_tracer_target, tracer
 
 SERVER_FILE = Path(__file__).with_name(name="docs.py")
 
 
 @tracer(session_id="agent-4-session", tags=["course"])
 async def ask_docs(server_address):
-    async with setup_adapter_target_tracer(server_address) as adapter:
+    async with setup_tracer_target(server_address) as target:
+        adapter = MCPAdapter(target=target)
         logger.info(f"MCP client: {type(adapter.client).__name__}")
         tools = await adapter.list_tools()
         for tool in tools:

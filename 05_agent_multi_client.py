@@ -3,15 +3,14 @@
 import asyncio
 from pathlib import Path
 
-from fastmcp import Client
-from fastmcp.client.group import ClientGroup
 from langchain.agents import create_agent
+from langchain.mcp import MCPAdapter
 from langchain_core.messages import HumanMessage
 from langfuse.langchain import CallbackHandler
 from loguru import logger
 
 from llm import init_model
-from traces.client import setup_adapter_target_tracer, tracer
+from traces.client import setup_tracer_target, tracer
 
 DOCS_SERVER_FILE = Path(__file__).with_name(name="docs.py")
 LINKS_SERVER_FILE = Path(__file__).with_name(name="links.py")
@@ -20,14 +19,9 @@ model = init_model()
 
 @tracer(session_id="agent-5-session", tags=["course"])
 async def main():
-    group = ClientGroup(
-        clients={
-            "guide": Client(transport=DOCS_SERVER_FILE),
-            "links": Client(transport=LINKS_SERVER_FILE),
-        }
-    )
-
-    async with setup_adapter_target_tracer(group) as adapter:
+    clients_map = {"guide": DOCS_SERVER_FILE, "links": LINKS_SERVER_FILE}
+    async with setup_tracer_target(clients_map=clients_map) as target:
+        adapter = MCPAdapter(target=target)
         tools = await adapter.list_tools()
         logger.info(f"Available tools: {[tool.name for tool in tools]}")
 
