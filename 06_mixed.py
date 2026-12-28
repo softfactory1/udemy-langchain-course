@@ -4,6 +4,7 @@ import asyncio
 from pathlib import Path
 
 from langchain.agents import create_agent
+from langchain_core.messages import HumanMessage
 from langfuse.langchain import CallbackHandler
 from langchain.mcp import MCPAdapter
 from loguru import logger
@@ -28,15 +29,14 @@ async def main():
         result = await agent.ainvoke(
             input={
                 "messages": [
-                    {
-                        "role": "user",
-                        "content": (
+                    HumanMessage(
+                        content=(
                             "Use guide_search_docs to find the Python MCP overview "
                             "with the query 'python/langchain/mcp/index'. "
                             "Pass the URL it returns to links_host. "
                             "Give me the URL and the hostname."
                         ),
-                    }
+                    ),
                 ]
             },
             config={"callbacks": [CallbackHandler()]},  # required for applying langfuse

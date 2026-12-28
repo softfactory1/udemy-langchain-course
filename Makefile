@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: mcp-list-schemas mcp-run-inspector
+.PHONY: mcp-list-schemas mcp-run-inspector mcp-docs-server
 
 # Colors for terminal output
 BLUE := \033[36m
