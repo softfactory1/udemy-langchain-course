@@ -24,3 +24,6 @@ mcp-list-schemas:
 
 mcp-run-inspector:
 	uv run fastmcp dev inspector docs.py
+
+mcp-docs-server:
+	uv run fastmcp run docs.py --transport http --port 8086 --host 127.0.0.1

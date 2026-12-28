@@ -30,7 +30,8 @@ async def setup_tracer_target(
             clients={name: Client(transport=value) for name, value in clients_map.items()}
         )
         for client in target.clients.values():
-            client.transport.env = {**(client.transport.env or {}), **_trace_env()}
+            client_env = getattr(client.transport, "env", {})
+            client.transport.env = {**client_env, **_trace_env()}
     else:
         target = PythonStdioTransport(script_path=target, env=_trace_env())
     yield target
