@@ -8,15 +8,10 @@ from loguru import logger
 
 from langchain_typesafe import Noul, TypeSafeClassifier
 
-from settings import Settings
+from llm import get_jev_llm
 
-# Managed Jev:
-#classifier = TypeSafeClassifier()
 
-# Local Jev on Ollama. Same class, same API.
-classifier = TypeSafeClassifier(
-    base_url=Settings.OLLAMA_BASE_URL, model=Settings.OLLAMA_JEV_MODEL, api_key=Settings.OLLAMA_API_KEY
-)
+model = get_jev_llm()
 
 
 # The key ("urgent") is how you read the answer back.
@@ -27,7 +22,7 @@ QUESTIONS = {
 STATE = "The deploy failed twice and customers are seeing 500s. Can someone look now?"
 
 start = time.perf_counter()
-response = classifier.invoke({"state": STATE, "questions": QUESTIONS})
+response = model.invoke({"state": STATE, "questions": QUESTIONS})
 elapsed_ms = (time.perf_counter() - start) * 1000
 
 urgency = response.nouls["urgent"].noul
