@@ -3,13 +3,13 @@
 Needs TYPESAFE_API_KEY for managed Jev, or `ollama pull tev1` for local.
 """
 
-import time
 from loguru import logger
 
 from langchain_typesafe import Noul
 from langfuse.langchain import CallbackHandler
 
 from llm import get_jev_llm
+from logger_utils import log_latency
 from traces.client import tracer
 
 
@@ -25,21 +25,20 @@ def main():
 
     STATE = "The deploy failed twice and customers are seeing 500s. Can someone look now?"
 
-    start = time.perf_counter()
-    response = model.invoke(
-        {
-            "state": STATE,
-            "questions": QUESTIONS,
-        },
-        config = {"callbacks": [CallbackHandler()]},
-    )
-    elapsed_ms = (time.perf_counter() - start) * 1000
+    with log_latency():
+        response = model.invoke(
+            {
+                "state": STATE,
+                "questions": QUESTIONS,
+            },
+            config = {"callbacks": [CallbackHandler()]},
+        )
 
-    urgency = response.nouls["urgent"].noul
+        urgency = response.nouls["urgent"].noul
 
-    logger.info(f"model:    {response.model}")
-    logger.info(f"urgent:   {urgency:.3f}  (probability the answer is yes)")
-    logger.info(f"latency:  {elapsed_ms:.0f} ms")
+        logger.info(f"model:    {response.model}")
+        logger.info(f"urgent:   {urgency:.3f}  (probability the answer is yes)")
+
 
     # Plain code branches on the number. No parsing.
     if urgency >= 0.8:
