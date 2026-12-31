@@ -1,4 +1,22 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+import json
+from pathlib import Path
+from typing import Annotated, Any, TypeVar
+
+from pydantic import BeforeValidator
+from pydantic_settings import BaseSettings, SettingsConfigDict, NoDecode
+
+from schemas import Question
+
+T = TypeVar("T")
+
+
+def _read_json_file(value: Any) -> Any:
+    if isinstance(value, (str, Path)):
+        return json.loads(Path(value).read_text(encoding="utf-8"))
+    return value
+
+
+JsonFile = Annotated[T, NoDecode, BeforeValidator(_read_json_file)]
 
 
 class _Settings(BaseSettings):
@@ -41,5 +59,7 @@ class _Settings(BaseSettings):
     LANGFUSE_PUBLIC_KEY: str | None = None
     LANGFUSE_SECRET_KEY: str | None = None
     LANGFUSE_BASE_URL: str | None = None
+
+    EXAMPLE_QUESTIONS: JsonFile[dict[str, Question]] | None = None
 
 Settings = _Settings()

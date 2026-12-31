@@ -1,0 +1,29 @@
+{
+  "department": {
+    "type": "choice",
+    "instructions": "Which team should handle this ticket?",
+    "criteria": {
+      "billing": "Payments, invoices, refunds, or subscription changes.",
+      "technical": "Bugs, errors, outages, or integration failures.",
+      "sales": "Pricing, plans, or purchasing questions.",
+      "other": "None of the above."
+    }
+  },
+  "urgent": {
+    "type": "noul",
+    "instructions": "Does this ticket require a response within the hour?",
+    "criteria": {
+      "true": "The customer is blocked or losing money right now.",
+      "false": "The issue is annoying but the customer can keep working."
+    }
+  },
+  "frustration": {
+    "type": "score",
+    "instructions": "How frustrated does the customer appear?",
+    "criteria": [
+      "Calm and neutral.",
+      "Concerned but civil.",
+      "Angry or using strong language."
+    ]
+  }
+}
