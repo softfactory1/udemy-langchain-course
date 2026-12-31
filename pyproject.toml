@@ -8,7 +8,9 @@ dependencies = [
     "langchain>=1.7.1",
     "langchain-ollama>=1.2.0",
     "langchain-typesafe>=0.1.0",
+    "langfuse>=5.4.0",
     "loguru>=0.8.0",
+    "openinference-instrumentation-langchain>=0.1.94",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
 ]
