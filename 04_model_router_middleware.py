@@ -12,7 +12,7 @@ from logger_utils import log_latency
 from traces.client import tracer
 
 jev_model = get_jev_llm()
-fast_model = "ollama:tinyllama:latest"
+fast_model = "ollama:llama3.2:3b"
 powerful_model = "ollama:qwen3.5:35b-mlx"
 
 
